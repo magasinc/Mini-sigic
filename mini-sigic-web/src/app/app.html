@@ -1,0 +1,89 @@
+<h1> Incidencias de Mini Sigic</h1>
+@if (!usuario()) {
+  <h2> Iniciar Sesión </h2>
+
+  <form (ngSubmit)="iniciarSesion()">
+    <p>
+      <label for="correoLogin">Correo:</label>
+      <input type="email" id="correoLogin" name="correoLogin" [(ngModel)]="correoLogin" />
+    </p>
+    <p>
+      <label for="passwordLogin">Contraseña:</label>
+      <input type="password" id="passwordLogin" name="passwordLogin" [(ngModel)]="passwordLogin" />
+    </p>
+    <button type="submit">Iniciar Sesión</button>
+  </form>
+
+  <form (ngSubmit)="registrarUsuario()">
+    <h2> Registrarse </h2>
+    <p>
+      <label for="nombreRegistro">Nombre:</label>
+      <input type="text" id="nombreRegistro" name="nombreRegistro" [(ngModel)]="nombreRegistro" />
+    </p>
+    <p>
+      <label for="correoRegistro">Correo:</label>
+      <input type="email" id="correoRegistro" name="correoRegistro" [(ngModel)]="correoRegistro" />
+    </p>
+    <p>
+      <label for="passwordRegistro">Contraseña:</label>
+      <input type="password" id="passwordRegistro" name="passwordRegistro" [(ngModel)]="passwordRegistro" />
+    </p>
+    <button type="submit">Registrarse</button>
+  </form>
+}
+
+
+@if (usuario()) {
+  <p>{{ usuario()?.nombre }}</p>
+  <button (click)="cerrarSesion()" type="button">Cerrar Sesión</button>
+
+
+
+<form (ngSubmit)="agregarIncidencia()">
+  <p>
+    <label for="descripcion">Descripción:</label>
+    <input type="text" id="descripcion" name="descripcion" [(ngModel)]="descripcion" />
+  </p> 
+  
+  <p>
+    <label for="ubicacion">Ubicación:</label>
+    <input type="text" id="ubicacion" name="ubicacion" [(ngModel)]="ubicacion" />
+  </p>
+
+  
+
+  <button type="submit" [disabled]="guardando()"> {{idEnEdicion !== null ? 'Guardar Cambios' : 'Agregar Incidencia'}} </button>
+  @if (mensaje_error()) {
+    <p style="color: red;">{{ mensaje_error() }}</p>
+  }
+</form>
+
+<input type="text" name="Filtrar por ubicación" [(ngModel)]="filtroUbicacion" (input)="buscarIncidencias()"/>
+
+<select name="filtroEstado" [(ngModel)]="filtroEstado" (ngModelChange)="buscarIncidencias()">
+  <option value="">Todos los estados</option>
+  <option value="Pendiente">Pendiente</option>
+  <option value="En atención">En atención</option>
+  <option value="Resuelta">Resuelta</option>
+</select>
+
+<ul>
+  @for (incidencia of incidencias(); track incidencia.id) {
+    
+    <li>{{ incidencia.descripcion }}: {{ incidencia.ubicacion }}  <em>{{ incidencia.estado }}</em> 
+      @if (usuario()?.roles === 'Administrador') {
+      <select #selectorEstado [value]="incidencia.estado" (change)="cambiarEstado(incidencia.id, selectorEstado.value)">
+        <option value="Pendiente">Pendiente</option>
+        <option value="En atención">En atención</option>
+        <option value="Resuelta">Resuelta</option>
+      </select> 
+      }
+      <button (click)="editarIncidencia(incidencia)" type="button"> Editar</button>
+      @if (usuario()?.roles === 'Administrador') {
+        <button (click)="eliminarIncidencia(incidencia.id)" type="button">Eliminar</button>
+      } </li>
+    
+  }
+</ul>
+
+}
