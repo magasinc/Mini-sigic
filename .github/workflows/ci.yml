@@ -1,0 +1,35 @@
+name: Mini SIGIC CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    name: Build and test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+
+      - name: Set up .NET SDK 10
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore ./MiniSigic.sln
+
+      - name: Build solution
+        run: dotnet build ./MiniSigic.sln --configuration Release --no-restore
+
+      - name: Run tests
+        run: dotnet test ./MiniSigic.sln --configuration Release --no-build --no-restore --logger "console;verbosity=minimal"
