@@ -328,4 +328,35 @@ public class IncidenciasTests : IDisposable
 
 
     
+    [Fact]
+    public async Task CambiarUbicacionExigeSesion()
+    {
+        await AutenticarAdministrador();
+        int id = await CrearParaPrueba("Luz dañada", "Parque");
+        var url = $"/api/incidencias/{id}";
+
+        using var sinSesion = servidor.CreateClient(
+            new WebApplicationFactoryClientOptions
+            {
+                AllowAutoRedirect = false,
+                HandleCookies = true
+            });
+
+        var csrf = await sinSesion.GetFromJsonAsync<JsonElement>("/api/auth/csrf");
+        sinSesion.DefaultRequestHeaders.Add("X-XSRF-TOKEN",
+            csrf.GetProperty("token").GetString()!);
+
+        var datos = new { nuevaUbicacion = "Garita" };
+        var anonimo = await sinSesion.PatchAsJsonAsync(url, datos);
+        Assert.Equal(HttpStatusCode.Unauthorized, anonimo.StatusCode);
+
+        var original = await cliente.GetFromJsonAsync<JsonElement>(url);
+        Assert.Equal("Parque", original.GetProperty("ubicacion").GetString());
+
+        var autenticado = await cliente.PatchAsJsonAsync(url, datos);
+        Assert.Equal(HttpStatusCode.OK, autenticado.StatusCode);
+        var guardada = await cliente.GetFromJsonAsync<JsonElement>(url);
+        Assert.Equal("Garita", guardada.GetProperty("ubicacion").GetString());
+    }
+
 }

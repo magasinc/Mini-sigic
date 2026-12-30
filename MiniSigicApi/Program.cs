@@ -152,7 +152,7 @@ app.MapPatch("/api/incidencias/{id:int}", async (int id, CambiarUbicacionInciden
     incidencia.ubicacion = datos.nuevaUbicacion;
     await db.SaveChangesAsync();
     return Results.Ok(incidencia);
-});
+}).RequireAuthorization().DisableCookieRedirect();
 
 /*
 app.MapPut("/api/incidencias/{id:int}", async (int id, Incidencia incidenciaActualizada, SigicDBcontext db) =>
